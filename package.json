@@ -30,7 +30,7 @@
     "test:site": "npm run build:site && playwright test --config playwright.site.config.ts"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.0",
+    "@playwright/test": "1.65.1",
     "@types/node": "24.19.2",
     "pdfjs-dist": "6.5.438",
     "typescript": "7.0.2",
