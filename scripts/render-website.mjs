@@ -210,7 +210,7 @@ export function renderPage(page, lang, t, version) {
   <meta name="description" content="${descriptions[page]}">
   <link rel="canonical" href="${publicUrl(page, lang)}">
   ${languages.map(language => `<link rel="alternate" hreflang="${language}" href="${publicUrl(page, language)}">`).join('\n  ')}
-  <link rel="icon" href="data:,">
+  <link rel="icon" href="${root}app/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="${root}style.css">
   <script defer src="${root}site.js"></script>
 </head>
