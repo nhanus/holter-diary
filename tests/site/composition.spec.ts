@@ -31,10 +31,11 @@ test('an FAQ-only change leaves the app package, manifest and worker byte-identi
     expect(await appChecksums(output)).toEqual(shipped);
 
     const faq = join('faq', 'index.html');
-    const updated = (await readFile(join(source, faq), 'utf8')) + '\n<!-- Synthetic FAQ change -->\n';
-    await writeFile(join(source, faq), updated);
+    const copyFile = join(source, 'copy.mjs');
+    const copy = await readFile(copyFile, 'utf8');
+    await writeFile(copyFile, copy.replace('Gut zu wissen.', 'Synthetic FAQ heading'));
     await run(process.execPath, [composer, app, output], { cwd: workspace });
-    expect(await readFile(join(output, faq), 'utf8')).toBe(updated);
+    expect(await readFile(join(output, faq), 'utf8')).toContain('<h1>Synthetic FAQ heading</h1>');
     expect(await appChecksums(output)).toEqual(shipped);
   } finally {
     await rm(workspace, { recursive: true, force: true });

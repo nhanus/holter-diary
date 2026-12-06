@@ -201,10 +201,11 @@ own source commit and SBOM; it does not describe or replace that historical rele
 
 ## Separate website and app
 
-`website/` contains the German/English introduction, guide and FAQ. The diary
-source remains in `src/`. The public routes are `/holter-diary/`, `guide/`,
-`faq/` and `app/`. Installation starts only the diary; guide and FAQ are online
-website content and are not included in its offline package.
+Under `/holter-diary/`, the landing page, guide and FAQ are available in German
+at `./`, `guide/` and `faq/`, and in English at `en/`, `en/guide/` and
+`en/faq/`. Website assembly renders all six pages from the text in `website/`
+and lists their public URLs in `sitemap.xml`. The diary source lives in `src/`.
+Installing the diary launches `app/`. The guide and FAQ are online pages.
 
 The app archive contains `app/**`, `sw.js`, `manifest.webmanifest` and `.nojekyll`.
 The worker and manifest deliberately retain their original URLs. The manifest

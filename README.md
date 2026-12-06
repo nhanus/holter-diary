@@ -4,6 +4,10 @@ A small diary for Holter monitoring: write a note, save, or mark symptoms with
 one tap. German and English, local storage, offline use and printable A4 PDF/TXT
 reports. No account, server database, analytics or external runtime assets.
 
+**Deutsch** · [Tagebuch öffnen](https://nhanus.github.io/holter-diary/app/?lang=de) · [Über die App](https://nhanus.github.io/holter-diary/) · [Anleitung](https://nhanus.github.io/holter-diary/guide/) · [Häufige Fragen](https://nhanus.github.io/holter-diary/faq/)
+
+**English** · [Open diary](https://nhanus.github.io/holter-diary/app/?lang=en) · [About the app](https://nhanus.github.io/holter-diary/en/) · [Guide](https://nhanus.github.io/holter-diary/en/guide/) · [FAQ](https://nhanus.github.io/holter-diary/en/faq/)
+
 **AI-developed project:** The project-specific implementation of this first
 version was developed entirely with **OpenAI Codex**, guided by a human maintainer.
 See [development transparency](#development-transparency).
@@ -95,6 +99,8 @@ npm run dev
 `npm run build` produces the app-only release in `dist/`, with the diary at
 `/holter-diary/app/` and compatibility worker/manifest at the parent path.
 `npm run build:site` composes the bilingual website and app into `site-dist/`.
+The build writes the landing page, guide and FAQ as static HTML in both languages,
+along with their sitemap. German uses the project root and English uses `en/`.
 Preview the complete site with `npm run preview -- --dir site-dist`; open
 `/holter-diary/`. Production website assembly copies the published app selected
 in `website/app-release.json` without rebuilding it. See [hosting](docs/DEPLOYMENT.md).

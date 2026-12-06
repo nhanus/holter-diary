@@ -24,12 +24,12 @@ for (const lang of ['de', 'en']) {
     const faq = page.locator('#question-3');
     await expect(faq).toHaveJSProperty('open', true);
     await faq.getByRole('link', { name: 'iPhone · Safari' }).click();
-    await expect(page).toHaveURL(new RegExp(`/guide/\\?lang=${lang}#install-iphone$`));
+    await expect(page).toHaveURL(new RegExp(`/holter-diary/${lang === 'en' ? 'en/' : ''}guide/#install-iphone$`));
     await expect(android.getByRole('listitem').first()).toBeVisible();
     await expect(iphone.getByRole('listitem').first()).toBeVisible();
     const other = lang === 'de' ? 'en' : 'de';
     await page.getByRole('link', { name: other.toUpperCase(), exact: true }).click();
-    await expect(page).toHaveURL(new RegExp(`lang=${other}#install-iphone$`));
+    await expect(page).toHaveURL(new RegExp(`/holter-diary/${other === 'en' ? 'en/' : ''}guide/#install-iphone$`));
     await expect(iphone.getByRole('listitem').first()).toBeVisible();
     await expect(android.getByRole('listitem').first()).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', other);
