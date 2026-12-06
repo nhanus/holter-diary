@@ -31,11 +31,11 @@ for (const lang of ['de', 'en']) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     const other = lang === 'de' ? 'en' : 'de';
     await page.getByRole('link', { name: other.toUpperCase(), exact: true }).click();
-    await expect(page).toHaveURL(new RegExp(`lang=${other}#question-10$`));
+    await expect(page).toHaveURL(new RegExp(`/holter-diary/${other === 'en' ? 'en/' : ''}faq/#question-10$`));
     await expect(page.locator('#question-10')).toHaveJSProperty('open', true);
     await page.goto(`./guide/?lang=${lang}`);
     await page.getByRole('link', { name: lang === 'de' ? 'App Schritt für Schritt aktualisieren' : 'Update the app step by step' }).click();
-    await expect(page).toHaveURL(new RegExp(`/faq/\\?lang=${lang}#question-10$`));
+    await expect(page).toHaveURL(new RegExp(`/holter-diary/${lang === 'en' ? 'en/' : ''}faq/#question-10$`));
     await expect(page.locator('#question-10')).toHaveJSProperty('open', true);
   });
 }

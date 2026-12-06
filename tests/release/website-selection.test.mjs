@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
+import { copyFile, mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -14,8 +14,8 @@ async function fixture(t, failure, modern = false) {
   await mkdir(join(site,'screenshots'));await writeFile(join(site,'screenshots/example.png'),'synthetic image fixture');
   const version=modern?'0.1.0-beta.6':'0.1.0-beta.2', sha='a'.repeat(40), archive=`holter-diary-${version}.tar.gz`;
   for(const [name,text] of Object.entries({'app/version.json':JSON.stringify({version}),'app/index.html':'App','sw.js':'worker','manifest.webmanifest':'{}','.nojekyll':''})) await writeFile(join(app,name),text);
-  for(const name of ['guide','faq']) {await mkdir(join(site,name));await writeFile(join(site,name,'index.html'),name);}
-  for(const [name,text] of Object.entries({'index.html':'Website','style.css':'body{}','site.js':'__APP_RELEASE_VERSION__','app-release.json':JSON.stringify({version})})) await writeFile(join(site,name),text);
+  await copyFile(new URL('../../website/copy.mjs', import.meta.url), join(site, 'copy.mjs'));
+  for(const [name,text] of Object.entries({'style.css':'body{}','site.js':'// Browser enhancements','app-release.json':JSON.stringify({version})})) await writeFile(join(site,name),text);
   if(failure==='path') await writeFile(join(app,'unexpected.txt'),'no');
   if(failure==='link') { const {symlink}=await import('node:fs/promises');await symlink('index.html',join(app,'app/link')); }
   execFileSync('tar',['-czf',join(root,archive),'-C',app,'.']);
@@ -42,7 +42,7 @@ async function fixture(t, failure, modern = false) {
 test('website copies the exact selected published app without rebuilding',async t=>{
  const f=await fixture(t);await selectRelease(f.root,{GITHUB_REPOSITORY:'example/diary'},f.api,f.run);
  for(const name of ['sw.js','manifest.webmanifest','app/index.html','app/version.json']) assert.deepEqual(await readFile(join(f.root,'site-dist',name)),await readFile(join(f.app,name)));
- assert.equal(await readFile(join(f.root,'site-dist/site.js'),'utf8'),f.version);
+ assert.ok((await readFile(join(f.root,'site-dist/en/index.html'),'utf8')).includes('Pre-release version '+f.version));
  assert.equal(await readFile(join(f.root,'site-dist/screenshots/example.png'),'utf8'),'synthetic image fixture');
 });
 for(const failure of ['draft','digest','commit','path','link']) test(`website rejects release ${failure}`,async t=>{

@@ -13,7 +13,7 @@ export default defineConfig({
   use: { baseURL: url, locale: 'de-DE', trace: 'retain-on-failure' },
   projects: [
     { name: 'chromium', use: { ...devices['Pixel 7'] } },
-    { name: 'webkit', testMatch: /(?:installation|faq-help)\.spec\.ts/, use: { ...devices['iPhone 13'], browserName: 'webkit' } },
+    { name: 'webkit', testMatch: /(?:installation|faq-help|static-pages)\.spec\.ts/, use: { ...devices['iPhone 13'], browserName: 'webkit' } },
   ],
   webServer: {
     command: `npm run preview -- --dir site-dist --host ${host} --port ${port} --strictPort`,

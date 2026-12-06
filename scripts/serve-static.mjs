@@ -7,7 +7,7 @@ const option = (key, fallback) => args.includes(key) ? args[args.indexOf(key) + 
 const root = resolve(option('--dir', 'dist')), host = option('--host', '127.0.0.1');
 const port = Number(option('--port', '4174')), prefix = '/holter-diary/';
 if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error('Invalid preview port');
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.txt': 'text/plain' };
+const types = { '.xml': 'application/xml; charset=utf-8', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.txt': 'text/plain' };
 createServer(async (req, res) => {
   try {
     if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405).end(); return; }

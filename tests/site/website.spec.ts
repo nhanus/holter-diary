@@ -33,13 +33,13 @@ test('the bilingual landing page, guide and FAQ link together on narrow phones',
     await noOverflow();
   }
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Guide' }).click();
-  await expect(page).toHaveURL(/\/guide\/\?lang=en$/);
+  await expect(page).toHaveURL(/\/holter-diary\/en\/guide\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ready in a few steps.');
   await noOverflow();
   await page.getByRole('navigation', { name: 'On this page' }).getByRole('link', { name: 'Export & updates' }).click();
-  await expect(page).toHaveURL(/\/guide\/\?lang=en#step-5$/);
+  await expect(page).toHaveURL(/\/holter-diary\/en\/guide\/#step-5$/);
   await page.getByRole('link', { name: 'DE', exact: true }).click();
-  await expect(page).toHaveURL(/\/guide\/\?lang=de#step-5$/);
+  await expect(page).toHaveURL(/\/holter-diary\/guide\/#step-5$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('In wenigen Schritten startklar.');
   await noOverflow();
 
@@ -49,15 +49,15 @@ test('the bilingual landing page, guide and FAQ link together on narrow phones',
   await noOverflow();
   await navigation.getByRole('link', { name: 'Über die App' }).click();
   await page.getByRole('link', { name: 'Was bedeutet das für meine Daten?' }).click();
-  await expect(page).toHaveURL(/\/faq\/\?lang=de#question-5$/);
+  await expect(page).toHaveURL(/\/holter-diary\/faq\/#question-5$/);
   await expect(page.locator('#question-5')).toHaveJSProperty('open', true);
   await page.getByRole('link', { name: 'EN', exact: true }).click();
-  await expect(page).toHaveURL(/\/faq\/\?lang=en#question-5$/);
+  await expect(page).toHaveURL(/\/holter-diary\/en\/faq\/#question-5$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Good to know.');
   await expect(page.locator('#question-5')).toHaveJSProperty('open', true);
   await noOverflow();
   await page.getByRole('link', { name: 'Read the guide' }).click();
-  await expect(page).toHaveURL(/\/guide\/\?lang=en$/);
+  await expect(page).toHaveURL(/\/holter-diary\/en\/guide\/$/);
 });
 
 test('only the diary exposes install metadata and it adopts and saves the website language', async ({ page, context }) => {
@@ -155,32 +155,20 @@ test('an offline old root launch preserves diary records, and documentation alwa
   }
 });
 
-test('first visits follow the browser while only explicit language choices persist', async ({ browser, baseURL }) => {
-  for (const [locale, expected] of [['en-GB', 'en'], ['de-AT', 'de'], ['fr-FR', 'en']]) {
-    const context = await browser.newContext({ locale });
-    try {
-      const page = await context.newPage(); await page.goto(baseURL!);
-      await expect(page.locator('html')).toHaveAttribute('lang', expected);
-      expect(await page.evaluate(() => localStorage.getItem('holter-diary:website-language'))).toBeNull();
-      await page.locator('.main-nav a').nth(1).click();
-      expect(new URL(page.url()).search).toBe('');
-      expect(await page.evaluate(() => localStorage.getItem('holter-diary:website-language'))).toBeNull();
-      await page.evaluate(() => localStorage.setItem('holter-diary:website-language', 'invalid'));
-      await page.goto(baseURL! + '?lang=invalid');
-      await expect(page.locator('html')).toHaveAttribute('lang', expected);
-      await page.getByRole('link', { name: 'DE', exact: true }).click();
-      await expect(page).toHaveURL(baseURL! + '?lang=de');
-      await expect.poll(() => page.evaluate(() => localStorage.getItem('holter-diary:website-language'))).toBe('de');
-      await page.goto(baseURL!);
-      await expect(page.locator('html')).toHaveAttribute('lang', 'de');
-      const returning = await context.newPage(); await returning.goto(baseURL! + 'faq/');
-      await expect(returning.locator('html')).toHaveAttribute('lang', 'de');
-      await returning.goto(baseURL! + '?lang=en');
-      await returning.goto(baseURL! + '?lang=invalid');
-      await expect(returning.locator('html')).toHaveAttribute('lang', 'en');
-      await returning.reload(); await expect(returning.locator('html')).toHaveAttribute('lang', 'en');
-    } finally { await context.close(); }
-  }
+test('permalinks keep their language across browser locales and old preferences', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ locale: 'en-GB' });
+  try {
+    await context.addInitScript(() => localStorage.setItem('holter-diary:website-language', 'en'));
+    const page = await context.newPage();
+    await page.goto(baseURL!);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    await page.goto('./faq/?lang=en#question-2');
+    await expect(page).toHaveURL(baseURL! + 'en/faq/#question-2');
+    await expect(page.locator('#question-2')).toHaveJSProperty('open', true);
+    await page.getByRole('link', { name: 'DE', exact: true }).click();
+    await expect(page).toHaveURL(baseURL! + 'faq/#question-2');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  } finally { await context.close(); }
 });
 
 test('blocked website preference storage does not prevent language switching or app handoff', async ({ browser, baseURL }) => {
@@ -188,7 +176,7 @@ test('blocked website preference storage does not prevent language switching or 
   try {
     await context.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('Blocked', 'SecurityError'); } }));
     const page = await context.newPage(); const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
-    await page.goto(baseURL!); await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await page.goto(baseURL! + 'en/'); await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await page.getByRole('link', { name: 'DE', exact: true }).click();
     await page.locator('.main-nav a').nth(1).click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'de');
