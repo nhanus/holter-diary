@@ -738,3 +738,12 @@ Keep the reviewed website release pin: website-only edits reuse unchanged app by
 an app release PR selects the version to serve. Recover failed deployments by
 rerunning current-main jobs, and make intentional app rollbacks through a new PR
 changing the pin. No app code, data schema or version changes are needed here.
+
+## 2026-12-06 — Static information pages with language-specific URLs
+
+Each information page has a German and an English URL so readers and crawlers
+can follow links and read the complete text with scripting disabled. The URL
+determines the language, superseding the website preference order recorded on
+2026-11-14. With scripting enabled, a legacy `?lang=de` or `?lang=en` link
+opens the matching page and keeps its fragment. Links into the diary continue
+to pass the displayed language through `app/?lang=de` or `app/?lang=en`.
